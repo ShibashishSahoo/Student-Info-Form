@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Information Form — Interactive Backend Demo</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">🎓</div>
+        <div>
+          <h1>Student Information Portal</h1>
+          <p class="subtitle">Interactive form with real-time user &amp; backend responses</p>
+        </div>
+      </div>
+
+      <div class="status-group">
+        <div class="mode-toggle" title="Toggle between built-in mock backend and a custom REST API URL">
+          <label for="apiModeSelect">Backend:</label>
+          <select id="apiModeSelect">
+            <option value="mock" selected>Simulated API (Built-in)</option>
+            <option value="live">Live REST API</option>
+          </select>
+        </div>
+        <div class="connection-badge online" id="backendStatus">
+          <span class="dot"></span>
+          <span id="backendStatusText">Backend Connected</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Optional Live Backend URL Bar -->
+    <div class="live-url-bar hidden" id="liveUrlBar">
+      <label for="liveApiUrl">Base URL:</label>
+      <input
+        type="url"
+        id="liveApiUrl"
+        placeholder="http://localhost:3000/api"
+        value="http://localhost:3000/api"
+      />
+      <button type="button" class="btn btn-secondary btn-sm" id="pingBtn">Ping Backend</button>
+      <span class="hint-text">Expects <code>/check-id</code>, <code>/check-email</code>, <code>/courses</code>, <code>/draft</code>, and <code>/students</code></span>
+    </div>
+
+    <!-- Mobile/Tablet Quick Navigation Tabs -->
+    <nav class="mobile-tabs" id="mobileTabs" aria-label="View switcher">
+      <button type="button" class="mobile-tab active" data-tab="form">Form</button>
+      <button type="button" class="mobile-tab" data-tab="log">API Log</button>
+      <button type="button" class="mobile-tab" data-tab="records">Students <span class="tab-badge" id="mobileRecordCount">0</span></button>
+    </nav>
+
+    <!-- Main Two-Column Workspace -->
+    <main class="workspace" data-active-tab="form" id="workspace">
+      <!-- Left: Student Information Form -->
+      <section class="card form-card" data-panel="form" aria-labelledby="formHeading">
+        <div class="card-header">
+          <div>
+            <h2 id="formHeading">Student Registration Form</h2>
+            <p class="muted" id="draftStatus">Auto-save ready • Try ID <code>STU-2026-001</code> or email <code>alice@university.edu</code> to see conflict handling.</p>
+          </div>
+          <div class="progress-wrap" aria-label="Form completion progress">
+            <span id="progressText">0% complete</span>
+            <div class="progress-track">
+              <div class="progress-fill" id="progressFill"></div>
+            </div>
+          </div>
+        </div>
+
+        <form id="studentForm" novalidate>
+          <!-- Section 1: Personal Details -->
+          <fieldset class="form-section">
+            <legend>1. Personal Details</legend>
+            <div class="grid-2">
+              <div class="field" data-field="studentId">
+                <label for="studentId">Student ID <span class="req">*</span></label>
+                <div class="input-wrap">
+                  <input
+                    type="text"
+                    id="studentId"
+                    name="studentId"
+                    placeholder="e.g. STU-2026-105"
+                    autocomplete="off"
+                    required
+                  />
+                  <span class="field-spinner hidden" aria-hidden="true"></span>
+                  <span class="field-icon" aria-hidden="true"></span>
+                </div>
+                <p class="feedback" id="studentIdFeedback">Format: STU-YYYY-NNN</p>
+              </div>
+
+              <div class="field" data-field="fullName">
+                <label for="fullName">Full Name <span class="req">*</span></label>
+                <div class="input-wrap">
+                  <input
+                    type="text"
+                    id="fullName"
+                    name="fullName"
+                    placeholder="e.g. Aarav Sharma"
+                    required
+                  />
+                  <span class="field-icon" aria-hidden="true"></span>
+                </div>
+                <p class="feedback" id="fullNameFeedback">Enter first and last name</p>
+              </div>
+
+              <div class="field" data-field="email">
+                <label for="email">University Email <span class="req">*</span></label>
+                <div class="input-wrap">
+                  <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    placeholder="name@university.edu"
+                    autocomplete="email"
+                    required
+                  />
+                  <span class="field-spinner hidden" aria-hidden="true"></span>
+                  <span class="field-icon" aria-hidden="true"></span>
+                </div>
+                <p class="feedback" id="emailFeedback">Checked in real time for duplicates</p>
+              </div>
+
+              <div class="field" data-field="phone">
+                <label for="phone">Phone Number <span class="req">*</span></label>
+                <div class="input-wrap">
+                  <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    placeholder="+91 9876543210"
+                    required
+                  />
+                  <span class="field-icon" aria-hidden="true"></span>
+                </div>
+                <p class="feedback" id="phoneFeedback">10 to 15 digits (country code optional)</p>
+              </div>
+
+              <div class="field" data-field="dob">
+                <label for="dob">Date of Birth <span class="req">*</span></label>
+                <div class="input-wrap">
+                  <input type="date" id="dob" name="dob" required />
+                  <span class="field-icon" aria-hidden="true"></span>
+                </div>
+                <p class="feedback" id="dobFeedback">Minimum age: 16 years</p>
+              </div>
+
+              <div class="field" data-field="gender">
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender">
+                  <option value="">Prefer not to say</option>
+                  <option value="Female">Female</option>
+                  <option value="Male">Male</option>
+                  <option value="Non-binary">Non-binary</option>
+                  <option value="Other">Other</option>
+                </select>
+                <p class="feedback">Optional field</p>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Section 2: Academic Details -->
+          <fieldset class="form-section">
+            <legend>2. Academic Information</legend>
+            <div class="grid-2">
+              <div class="field" data-field="department">
+                <label for="department">Department <span class="req">*</span></label>
+                <select id="department" name="department" required>
+                  <option value="">— Select Department —</option>
+                  <option value="CHEM">Chemistry</option>
+                  <option value="PHY">Physics</option>
+                  <option value="MATH">Math</option>
+                  <option value="BIO">Biology</option>
+                  <option value="CS">Computer Science</option>
+                </select>
+                <p class="feedback" id="departmentFeedback">Triggers backend course lookup</p>
+              </div>
+
+              <div class="field" data-field="course">
+                <label for="course">Program / Course <span class="req">*</span></label>
+                <div class="input-wrap">
+                  <select id="course" name="course" disabled required>
+                    <option value="">Select a department first</option>
+                  </select>
+                  <span class="field-spinner hidden" aria-hidden="true"></span>
+                </div>
+                <p class="feedback" id="courseFeedback">Loaded dynamically from backend</p>
+              </div>
+
+              <div class="field" data-field="semester">
+                <label for="semester">Current Semester <span class="req">*</span></label>
+                <select id="semester" name="semester" required>
+                  <option value="">— Select Semester —</option>
+                  <option value="1">Semester 1</option>
+                  <option value="2">Semester 2</option>
+                  <option value="3">Semester 3</option>
+                  <option value="4">Semester 4</option>
+                  <option value="5">Semester 5</option>
+                  <option value="6">Semester 6</option>
+                  <option value="7">Semester 7</option>
+                  <option value="8">Semester 8</option>
+                </select>
+                <p class="feedback" id="semesterFeedback">Select active term</p>
+              </div>
+
+              <div class="field" data-field="gpa">
+                <label for="gpa">Current GPA / CGPA: <strong id="gpaValue">8.0</strong> / 10.0</label>
+                <input
+                  type="range"
+                  id="gpa"
+                  name="gpa"
+                  min="0"
+                  max="10"
+                  step="0.1"
+                  value="8.0"
+                />
+                <p class="feedback" id="gpaFeedback">Standing: Good Academic Standing</p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Interests / Skills <span class="muted">(click to toggle)</span></label>
+              <div class="chips" id="skillsChips">
+                <button type="button" class="chip" data-skill="Lab Research">Lab Research</button>
+                <button type="button" class="chip" data-skill="Analytical Chemistry">Analytical Chemistry</button>
+                <button type="button" class="chip" data-skill="Quantum Physics">Quantum Physics</button>
+                <button type="button" class="chip" data-skill="Astrophysics">Astrophysics</button>
+                <button type="button" class="chip" data-skill="Mathematical Modeling">Mathematical Modeling</button>
+                <button type="button" class="chip" data-skill="Statistics">Statistics</button>
+                <button type="button" class="chip" data-skill="Biotechnology">Biotechnology</button>
+                <button type="button" class="chip" data-skill="Genetics">Genetics</button>
+                <button type="button" class="chip" data-skill="Web Development">Web Development</button>
+                <button type="button" class="chip" data-skill="Machine Learning">Machine Learning</button>
+              </div>
+            </div>
+          </fieldset>
+
+          <!-- Section 3: Address & Notes -->
+          <fieldset class="form-section">
+            <legend>3. Address &amp; Additional Info</legend>
+            <div class="grid-3">
+              <div class="field" data-field="postalCode">
+                <label for="postalCode">Postal / PIN Code</label>
+                <div class="input-wrap">
+                  <input
+                    type="text"
+                    id="postalCode"
+                    name="postalCode"
+                    placeholder="e.g. 560001"
+                    maxlength="6"
+                  />
+                  <span class="field-spinner hidden" aria-hidden="true"></span>
+                </div>
+                <p class="feedback" id="postalCodeFeedback">Try 560001, 110001, or 400001</p>
+              </div>
+
+              <div class="field" data-field="city">
+                <label for="city">City</label>
+                <input type="text" id="city" name="city" placeholder="Auto-filled or manual" />
+              </div>
+
+              <div class="field" data-field="state">
+                <label for="state">State / Region</label>
+                <input type="text" id="state" name="state" placeholder="Auto-filled or manual" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="bio">Statement / Notes <span class="muted" id="bioCount">(0 / 200)</span></label>
+              <textarea
+                id="bio"
+                name="bio"
+                rows="3"
+                maxlength="200"
+                placeholder="Briefly describe academic goals or extracurricular activities..."
+              ></textarea>
+            </div>
+          </fieldset>
+
+          <!-- Action Banner -->
+          <div class="response-banner hidden" id="formBanner" role="status" aria-live="polite"></div>
+
+          <!-- Submit Controls -->
+          <div class="form-actions">
+            <button type="button" class="btn btn-secondary" id="fillDemoBtn">Fill Sample Data</button>
+            <button type="button" class="btn btn-ghost" id="resetBtn">Reset Form</button>
+            <button type="submit" class="btn btn-primary" id="submitBtn">
+              <span class="btn-label">Submit Student Record</span>
+              <span class="btn-spinner hidden" aria-hidden="true"></span>
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Right: Live Backend Console & Records -->
+      <aside class="side-panel">
+        <!-- Backend Response Inspector -->
+        <section class="card console-card" data-panel="log" aria-labelledby="consoleHeading">
+          <div class="card-header compact">
+            <h2 id="consoleHeading">Live Backend Response Log</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="clearLogBtn">Clear</button>
+          </div>
+          <p class="muted small">Watch every real-time request &amp; response as you type, select, auto-save, and submit.</p>
+          <div class="log-list" id="logList" role="log" aria-live="polite">
+            <div class="log-empty">Interact with the form to inspect live backend traffic.</div>
+          </div>
+        </section>
+
+        <!-- Stored Records -->
+        <section class="card records-card" data-panel="records" aria-labelledby="recordsHeading">
+          <div class="card-header compact">
+            <h2 id="recordsHeading">Registered Students (<span id="recordCount">0</span>)</h2>
+            <button type="button" class="btn btn-ghost btn-sm" id="refreshRecordsBtn">Refresh</button>
+          </div>
+          <div class="records-list" id="recordsList"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast-container" id="toastContainer" aria-live="assertive"></div>
+
+  <!-- Registration / Student Full Details Modal -->
+  <div class="modal-backdrop hidden" id="successModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-icon" id="modalIcon">✓</div>
+      <h3 id="modalTitle">Registration Confirmed</h3>
+      <p class="muted" id="modalSubtitle">The backend successfully stored this student record.</p>
+      <div class="receipt" id="modalReceipt"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="printModalBtn">Print Details</button>
+        <button type="button" class="btn btn-primary" id="closeModalBtn">Register Another Student</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
